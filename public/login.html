@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <title>ورود — آموزش کوکی و Session</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="card">
+    <h1>ورود</h1>
+    <p class="hint">
+      کاربران تست: <code>ali</code> یا <code>sara</code> — رمز برای هر دو: <code>1234</code>
+    </p>
+
+    <form id="form">
+      <input name="username" placeholder="نام کاربری" autocomplete="off" required>
+      <input name="password" type="password" placeholder="رمز عبور" required>
+
+      <div class="buttons">
+        <button type="submit" data-mode="cookie" class="btn-cookie">
+           ورود با کوکی
+        </button>
+        <button type="submit" data-mode="session" class="btn-session">
+           ورود با Session
+        </button>
+      </div>
+    </form>
+
+    <p id="error" class="error"></p>
+  </div>
+
+  <script>
+    document.getElementById('form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const mode = e.submitter.dataset.mode;
+
+      const body = {
+        username: e.target.username.value.trim(),
+        password: e.target.password.value,
+        mode,
+      };
+
+      const res = await fetch('/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      });
+
+      const data = await res.json();
+
+      if (!data.ok) {
+        document.getElementById('error').textContent = data.error;
+        return;
+      }
+
+      location.href = `/dashboard.html?mode=${mode}`;
+    });
+  </script>
+</body>
+</html>

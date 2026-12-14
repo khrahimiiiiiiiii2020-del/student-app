@@ -1,0 +1,126 @@
+/* تنظیمات عمومی */
+* {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Tahoma, Arial, sans-serif;
+    direction: rtl;
+    background: #f2f5fa;
+    margin: 0;
+    padding: 50px 20px;
+    color: #26364a;
+}
+
+/* محدوده اصلی صفحه */
+.container {
+    max-width: 1000px;
+    margin: 0 auto;
+}
+
+/* عنوان صفحه */
+.page-header {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.page-header h2 {
+    font-size: 27px;
+    color: #23466d;
+    margin-bottom: 12px;
+}
+
+.page-header p {
+    font-size: 14px;
+    color: #7b8798;
+}
+
+/* کارت جدول */
+.table-card {
+    background: #ffffff;
+    padding: 30px;
+    border-radius: 14px;
+    box-shadow: 0 5px 25px rgba(30, 60, 90, 0.08);
+    overflow-x: auto;
+}
+
+/* جدول */
+table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: center;
+    min-width: 550px;
+}
+
+/* سرستون‌ها */
+thead {
+    background: #285b8e;
+    color: white;
+}
+
+th {
+    padding: 17px 12px;
+    font-size: 14px;
+    font-weight: bold;
+    white-space: nowrap;
+}
+
+/* سلول‌ها */
+td {
+    padding: 16px 12px;
+    font-size: 14px;
+    border-bottom: 1px solid #e8edf3;
+}
+
+/* رنگ متفاوت ردیف‌ها */
+tbody tr:nth-child(even) {
+    background: #f5f8fc;
+}
+
+/* افکت حرکت ماوس */
+tbody tr {
+    transition: background-color 0.2s ease;
+}
+
+tbody tr:hover {
+    background: #e5f0fc;
+}
+
+/* شماره دانشجویی */
+tbody td:first-child {
+    color: #285b8e;
+    font-weight: bold;
+}
+
+/* پیام خالی بودن جدول */
+.empty-message {
+    text-align: center;
+    padding: 25px;
+    color: #8793a2;
+    font-size: 14px;
+}
+
+/* پایین صفحه */
+.footer {
+    text-align: center;
+    color: #98a3b1;
+    font-size: 12px;
+    margin-top: 25px;
+}
+
+/* نمایش در موبایل */
+@media (max-width: 600px) {
+
+    body {
+        padding: 25px 12px;
+    }
+
+    .page-header h2 {
+        font-size: 21px;
+    }
+
+    .table-card {
+        padding: 15px;
+    }
+
+}

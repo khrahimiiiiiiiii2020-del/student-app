@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>ثبت اطلاعات دانشجو</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <h2>فرم ثبت اطلاعات دانشجو</h2>
+ 
+    <form action="/students" method="POST">
+        <label>شماره دانشجویی:</label>
+        <input name="studentNumber" required>
+ 
+        <label>نام:</label>
+        <input name="firstName" required>
+ 
+        <label>نام خانوادگی:</label>
+        <input name="lastName" required>
+ 
+        <label>سن:</label>
+        <input name="age" type="number">
+ 
+        <button type="submit">ثبت اطلاعات</button>
+        
+        <a href="/students" class="view-button">
+            مشاهده فهرست دانشجویان
+        </a>
+
+    </form>
+</body>
+</html>

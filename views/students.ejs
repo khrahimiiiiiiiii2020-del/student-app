@@ -1,0 +1,30 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>فهرست دانشجویان</title>
+    <link rel="stylesheet" href="students.css">
+</head>
+<body>
+    <h2>فهرست دانشجویان ثبت‌شده</h2>
+
+    <table border="1">
+        <tr>
+            <th>شماره دانشجویی</th>
+            <th>نام</th>
+            <th>نام خانوادگی</th>
+            <th>سن</th>
+        </tr>
+        <% students.forEach(student => { %>
+        <tr>
+            <td><%= student.studentNumber %></td>
+            <td><%= student.firstName %></td>
+            <td><%= student.lastName %></td>
+            <td><%= student.age ?? '-' %></td>
+        </tr>
+        <% }) %>
+
+    </table>
+</body>
+</html>

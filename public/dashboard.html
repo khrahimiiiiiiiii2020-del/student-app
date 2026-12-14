@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <title>داشبورد</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="card wide">
+    <h1 id="title">داشبورد</h1>
+    <div id="content">در حال بارگذاری...</div>
+  </div>
+
+  <script>
+    const mode = new URLSearchParams(location.search).get('mode') || 'cookie';
+    document.getElementById('title').textContent =
+      mode === 'cookie' ? ' داشبورد (کوکی)' : ' داشبورد (Session)';
+
+    async function load() {
+      const res = await fetch('/api/me?mode=' + mode);
+      const data = await res.json();
+      const box = document.getElementById('content');
+
+      if (!data.loggedIn) {
+        box.innerHTML = `
+          <p class="error">لاگین نیستی.</p>
+          <a class="btn" href="login.html">→ برو به صفحه ورود</a>`;
+        return;
+      }
+
+      // محتوای آموزشی هر حالت
+      const experiment =
+        mode === 'cookie'
+          ? `<p>❗️برو Console مرورگر و این را بزن:</p>
+             <pre>document.cookie = "username=sara"</pre>
+             <p>سپس صفحه را refresh کن. می‌بینی که <b>هویت عوض شد!</b> چون داده در مرورگر قابل دستکاریه.</p>`
+          : `<p>❗️برو Console مرورگر و این را بزن:</p>
+             <pre>document.cookie = "user=sara"</pre>
+             <p>سپس refresh کن. <b>هیچ اتفاقی نمی‌افته!</b> چون سرور مقدار را از روی <code>connect.sid</code> می‌خونه، نه از کوکی دستکاری‌شده.</p>`;
+
+      box.innerHTML = `
+        <h2>سلام ${data.user.name} 👋</h2>
+
+        <section>
+          <h3>1️⃣ چیزی که مرورگر می‌بینه (document.cookie)</h3>
+          <pre>${document.cookie || '(خالی)'}</pre>
+        </section>
+
+        <section>
+          <h3>2️⃣ چیزی که سرور می‌بینه</h3>
+          <pre>${JSON.stringify(data.serverSees, null, 2)}</pre>
+        </section>
+
+        <section class="experiment">
+          <h3>3️⃣ آزمایش تعاملی</h3>
+          ${experiment}
+        </section>
+
+        <div class="actions">
+          <button onclick="logout()" class="btn-logout">خروج</button>
+          <a class="btn" href="login.html">← صفحه ورود</a>
+        </div>
+      `;
+    }
+
+    async function logout() {
+      await fetch('/logout?mode=' + mode, { method: 'POST' });
+      location.href = 'login.html';
+    }
+
+    load();
+  </script>
+</body>
+</html>
