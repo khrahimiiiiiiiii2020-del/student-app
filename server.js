@@ -1,12 +1,12 @@
 
 const express = require('express');
-const sql = require('mssql');
+const { Pool } = require('pg');
 const session = require('express-session');
 const cookieParser = require('cookie-parser');
 
 const app = express();
 
-// تنظیمات عمومی Express
+// تنظیمات عمومی
 app.use(express.urlencoded({ extended: false }));
 app.use(express.static('public'));
 app.use(cookieParser());
@@ -26,52 +26,33 @@ app.use(session({
     }
 }));
 
-// تنظیمات اتصال به SQL Server
-const dbConfig = {
-    user: process.env.DB_USER,
-    password: process.env.DB_PASSWORD,
-    server: process.env.DB_SERVER,
-    database: process.env.DB_NAME || 'University',
-    port: Number(process.env.DB_PORT || 1433),
+// اتصال به PostgreSQL
+const pool = new Pool({
+    connectionString: process.env.DATABASE_URL,
+    ssl: process.env.NODE_ENV === 'production'
+        ? { rejectUnauthorized: false }
+        : false
+});
 
-    options: {
-        encrypt: true,
-        trustServerCertificate: false
-    },
-
-    pool: {
-        max: 10,
-        min: 0,
-        idleTimeoutMillis: 30000
-    }
-};
-
-// اتصال به پایگاه داده
-let pool;
-
-async function getPool() {
-    if (pool) {
-        return pool;
-    }
-
-    pool = await sql.connect(dbConfig);
-    return pool;
-}
-
-// بررسی اتصال به پایگاه داده
-async function testDatabaseConnection() {
+// بررسی اتصال و ساخت جدول
+async function initializeDatabase() {
     try {
-        const connection = await getPool();
+        const result = await pool.query('SELECT current_database()');
+        console.log('Database connected:', result.rows[0].current_database);
 
-        const result = await connection.request().query(`
-            SELECT DB_NAME() AS DatabaseName
+        await pool.query(`
+            CREATE TABLE IF NOT EXISTS student (
+                "studentNumber" VARCHAR(20) PRIMARY KEY,
+                "firstName" VARCHAR(50) NOT NULL,
+                "lastName" VARCHAR(50) NOT NULL,
+                age INTEGER
+            )
         `);
 
-        console.log('Database connected successfully.');
-        console.log('Database Name:', result.recordset[0].DatabaseName);
+        console.log('Student table is ready.');
 
     } catch (err) {
-        console.error('Database connection error:', err.message);
+        console.error('Database initialization error:', err);
     }
 }
 
@@ -80,31 +61,21 @@ app.get('/', (req, res) => {
     res.sendFile(__dirname + '/public/index.html');
 });
 
-// ثبت اطلاعات دانشجو
+// ثبت دانشجو
 app.post('/students', async (req, res) => {
-    console.log('POST /students received');
-
-    const {
-        studentNumber,
-        firstName,
-        lastName,
-        age
-    } = req.body;
+    const { studentNumber, firstName, lastName, age } = req.body;
 
     try {
-        const connection = await getPool();
-
-        await connection.request()
-            .input('studentNumber', sql.NVarChar(20), studentNumber)
-            .input('firstName', sql.NVarChar(50), firstName)
-            .input('lastName', sql.NVarChar(50), lastName)
-            .input('age', sql.Int, age ? Number(age) : null)
-            .query(`
-                INSERT INTO Student
-                (studentNumber, firstName, lastName, age)
-                VALUES
-                (@studentNumber, @firstName, @lastName, @age)
-            `);
+        await pool.query(`
+            INSERT INTO student
+            ("studentNumber", "firstName", "lastName", age)
+            VALUES ($1, $2, $3, $4)
+        `, [
+            studentNumber,
+            firstName,
+            lastName,
+            age ? Number(age) : null
+        ]);
 
         res.redirect('/students');
 
@@ -117,16 +88,14 @@ app.post('/students', async (req, res) => {
 // نمایش فهرست دانشجویان
 app.get('/students', async (req, res) => {
     try {
-        const connection = await getPool();
-
-        const result = await connection.request().query(`
-            SELECT studentNumber, firstName, lastName, age
-            FROM Student
-            ORDER BY studentNumber
+        const result = await pool.query(`
+            SELECT "studentNumber", "firstName", "lastName", age
+            FROM student
+            ORDER BY "studentNumber"
         `);
 
         res.render('students', {
-            students: result.recordset
+            students: result.rows
         });
 
     } catch (err) {
@@ -140,6 +109,5 @@ const PORT = process.env.PORT || 3000;
 
 app.listen(PORT, '0.0.0.0', () => {
     console.log(`Server running on port ${PORT}`);
-    
-    testDatabaseConnection();
+    initializeDatabase();
 });
